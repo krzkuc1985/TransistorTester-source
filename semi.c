@@ -641,11 +641,11 @@ void GetGateThreshold(uint8_t Type)
     /* add ADC reading */
     if (Type & TYPE_N_CHANNEL)          /* n-channel */
     {
-      Ugs += ADCW;                        /* Ugs = U_g */
+      Ugs += ADC_RAW10;                        /* Ugs = U_g */
     }
     else                                /* p-channel */
     {
-      Ugs -= (1023 - ADCW);               /* Ugs = - (Vcc - U_g) */
+      Ugs -= (1023 - ADC_RAW10);               /* Ugs = - (Vcc - U_g) */
     }
   }
 

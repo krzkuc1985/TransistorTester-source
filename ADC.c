@@ -128,7 +128,7 @@ sample:
     /* auto-switch voltage reference for low readings */
     if (Counter == 4)                   /* 5 samples */
     {
-      if ((uint16_t)Value < 1024)       /* < 1 V (5 samples -> 5 V) */
+      if ((uint16_t)Value < ADC_DIV)       /* < 1 V (5 samples -> 5 V) */
       {
         if (Ref != ADC_REF_BANDGAP)     /* bandgap ref not selected */
         {
@@ -165,7 +165,7 @@ sample:
   /* convert to voltage; */
   Value *= U;                      /* ADC readings * U_ref */
 //  Value += 511 * Cfg.Samples;      /* automagic rounding */
-  Value /= 1024;                   /* / 1024 for 10-bit ADC */
+  Value /= ADC_DIV;                /* / 1024 (10 bit) or 4096 (12 bit) */
 
   /* de-sample to get average voltage */
   Value /= Cfg.Samples;

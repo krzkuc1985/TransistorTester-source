@@ -28,7 +28,7 @@ MCU = atmega328
 # - 8MHz  : 8
 # - 16MHz : 16
 # - 20MHz : 20
-FREQ = 8
+FREQ = 16
 
 # oscillator type
 # - internal RC oscillator      : RC
@@ -137,6 +137,7 @@ CPP = avr-g++
 CFLAGS = -mmcu=${MCU} -Wall -I. -Ibitmaps
 CFLAGS += -DF_CPU=${FREQ}000000UL
 CFLAGS += -DOSC_STARTUP=${OSC_STARTUP}
+CFLAGS += -D__LGT8FX8P__
 CFLAGS += -gdwarf-2 -std=gnu99 -Os -mcall-prologues
 CFLAGS += -funsigned-char -funsigned-bitfields -fpack-struct -fshort-enums
 #CFLAGS += -flto
@@ -165,7 +166,7 @@ HEADERS += PCD8544.h PCF8814.h SH1106.h SSD1306.h
 HEADERS += ST7036.h ST7565R.h ST7735.h ST7920.h STE2007.h
 
 # objects
-OBJECTS_C = main.o user.o pause.o adjust.o ADC.o probes.o display.o
+OBJECTS_C = main.o user.o pause.o adjust.o ADC.o probes.o display.o eeprom_lgt8fx.o
 OBJECTS_C += resistor.o cap.o semi.o inductor.o
 OBJECTS_C += tools_misc.o tools_signal.o tools_counter.o tools_LC_Meter.o
 OBJECTS_C += SPI.o I2C.o serial.o commands.o OneWire.o

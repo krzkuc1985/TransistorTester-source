@@ -80,7 +80,7 @@
  *    reference
  */
 
-//#define HW_REF25
+#define HW_REF25
 
 
 /*
@@ -255,7 +255,7 @@
  *  - for a confirmation beep enable SW_IR_RX_BEEP
  */
 
-//#define HW_IR_RECEIVER
+#define HW_IR_RECEIVER
 
 
 /*
@@ -488,7 +488,7 @@
  *  - uncomment to enable
  */
 
-#define SW_IR_RECEIVER
+//#define SW_IR_RECEIVER
 
 
 /*
@@ -1315,8 +1315,8 @@
  *  - uncomment one
  */ 
 
-#define DATA_EEPROM           /* store data in EEPROM */
-//#define DATA_FLASH            /* store data in Flash */
+//#define DATA_EEPROM         /* store data in EEPROM (LGT: use DATA_FLASH) */
+#define DATA_FLASH            /* store data in Flash */
 
 
 
@@ -1348,8 +1348,8 @@
  */
 
 //#define BAT_NONE
-//#define BAT_DIRECT
-#define BAT_DIVIDER
+#define BAT_DIRECT
+//#define BAT_DIVIDER
 
 
 /*
@@ -1384,7 +1384,7 @@
  *  - Schottky diode about 200mV / PNP BJT about 100mV.
  */  
 
-#define BAT_OFFSET       290
+#define BAT_OFFSET       0
 
 
 /*
@@ -1393,7 +1393,7 @@
  *  - Voltage drop BAT_OFFSET is considered in calculation.
  */
 
-#define BAT_WEAK         7400
+#define BAT_WEAK         3500
 
 
 /*
@@ -1402,7 +1402,7 @@
  *  - Voltage drop BAT_OFFSET is considered in calculation.
  */
 
-#define BAT_LOW          6400 
+#define BAT_LOW          3200 
 
 
 /*
@@ -1596,7 +1596,10 @@
  *  ATmega 328/328P
  */
 
-#if defined(__AVR_ATmega328__)
+#if defined(__LGT8FX8P__)
+  #include "config_lgt8f328p.h"
+
+#elif defined(__AVR_ATmega328__)
   #include "config_328.h"
 
 
@@ -1705,6 +1708,11 @@
   #define ADC_FREQ    156250
 #else
   /* all other MCU clocks */
+  #define ADC_FREQ    125000
+#endif
+#ifdef __LGT8FX8P__
+  /* LGT port: keep original m-firmware timing at 125 kHz */
+  #undef ADC_FREQ
   #define ADC_FREQ    125000
 #endif
 

@@ -28,6 +28,28 @@
 #include "colors.h"           /* color definitions */
 
 
+#ifdef __LGT8FX8P__
+/*
+ *  LGT8F328P cold-start watchdog patch (from CompuKit TC1 v19.15).
+ *  Disable a possibly active watchdog in .init3, before main().
+ *  avr-gcc executes .init3 code inline, so the function must be naked.
+ */
+void LGT_EarlyWDTInit(void)
+  __attribute__((naked, used, section(".init3")));
+void LGT_EarlyWDTInit(void)
+{
+  MCUSR = 0;
+  wdt_disable();
+}
+
+/* plain busy-wait for the cold-boot delay (from CompuKit TC1 v19.15) */
+static void LGT_ColdBootDelayMs(uint16_t ms)
+{
+  while (ms--) _delay_ms(1);
+}
+#endif
+
+
 /*
  *  local variables
  */
@@ -2181,10 +2203,17 @@ void CheckVoltageRefs(void)
    *  internal 1.1V bandgap reference
    */
 
+  #ifdef LGT_IVREF
+  /* LGT8F328P: factory calibrated internal 1.024V reference, which
+     can't be measured via the ADC (channel 0x0e is AGND) */
+  LGT_VCAL = LGT_VCAL1;                      /* load calibration for 1.024V */
+  Cfg.Bandgap = LGT_IVREF + NV.RefOffset;    /* reference voltage (mV) */
+  #else
   Cfg.Bandgap = ReadU(ADC_CHAN_BANDGAP);     /* dummy read for bandgap stabilization */
   Cfg.Samples = 200;                         /* perform 200 ADC samples for high accuracy */
   Cfg.Bandgap = ReadU(ADC_CHAN_BANDGAP);     /* get voltage of bandgap reference (mV) */
   Cfg.Bandgap += NV.RefOffset;               /* add voltage offset */
+  #endif
 
   /* clean up */
   Cfg.Samples = ADC_SAMPLES;            /* set ADC samples back to default */
@@ -2485,6 +2514,39 @@ int main(void)
     #endif
   #endif
 
+  #ifdef __LGT8FX8P__
+  /*
+   *  LGT8F328P startup (from CompuKit TC1 v19.15):
+   *  enable the emulated EEPROM and switch to the board's 16 MHz crystal.
+   *  The protected LGT registers require an 0x80 unlock write first.
+   */
+  LGT_ECCR = 0x80;
+  LGT_ECCR = 0x4c;                 /* 1 KB emulated EEPROM */
+
+  CLKPR = 0x80;
+  CLKPR = 0x01;                    /* safe temporary divide-by-2 */
+  asm volatile ("nop");
+  asm volatile ("nop");
+  LGT_PMCR = 0x80;
+  LGT_PMCR = 0x97;                 /* enable external crystal */
+  for (GPIOR0 = 0xff; GPIOR0 > 0; --GPIOR0);
+  for (GPIOR0 = 0xff; GPIOR0 > 0; --GPIOR0);
+  LGT_PMCR = 0x80;
+  LGT_PMCR = 0xb7;                 /* switch system clock to external crystal */
+  for (GPIOR0 = 0xff; GPIOR0 > 0; --GPIOR0);
+  for (GPIOR0 = 0xff; GPIOR0 > 0; --GPIOR0);
+  CLKPR = 0x80;
+  CLKPR = 0x00;                    /* 16 MHz / 1 */
+
+  /* comparator reference: DAC output = internal 1.024V */
+  LGT_VCAL = LGT_VCAL1;
+  LGT_DACON = (1 << LGT_DACEN) | LGT_DAVS_IVREF;
+  LGT_DALR = 255;
+
+  /* let the board and display rails settle on a true power-on */
+  LGT_ColdBootDelayMs(500);
+  #endif
+
   /* set up MCU */
   MCUCR = (1 << PUD);                   /* disable pull-up resistors globally */
   ADCSRA = (1 << ADEN) | ADC_CLOCK_DIV; /* enable ADC and set clock divider */
@@ -2769,6 +2831,9 @@ int main(void)
   /*
    *  welcome user
    */
+
+  /* a checksum error left the cursor on line 2; start below it */
+  if (UI.CharPos_Y > 1) Display_NextLine();
 
   #ifdef UI_SERIAL_COPY
   Display_Serial_On();                  /* enable serial output & NL */

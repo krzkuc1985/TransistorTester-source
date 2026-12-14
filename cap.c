@@ -277,7 +277,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     /* real conversion */
     ADCSRA = Bits;                 /* start conversion */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_1 = ADCW;                    /* save ADC value */
+    U_1 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -305,7 +305,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
 //    R_PORT = 0;                    /* set resistor port to low */
     R_DDR = 0;                     /* set resistor port to HiZ */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_2 = ADCW;                    /* save ADC value */
+    U_2 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -324,7 +324,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     /* real conversion */
     ADCSRA = Bits;                 /* start conversion */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_3 = ADCW;                    /* save ADC value */
+    U_3 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -352,7 +352,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
 //    R_PORT = 0;                    /* set resistor port to low */
     R_DDR = 0;                     /* set resistor port to HiZ */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_4 = ADCW;                    /* save ADC value */
+    U_4 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -632,7 +632,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     /* real conversion */
     ADCSRA = Bits;                 /* start conversion */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_1 = ADCW;                    /* save ADC value */
+    U_1 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -656,7 +656,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     R_PORT = 0;                    /* set resistor port to low */
     R_DDR = 0;                     /* set resistor port to HiZ */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_2 = ADCW;                    /* save ADC value */
+    U_2 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -695,7 +695,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     /* real conversion */
     ADCSRA = Bits;                 /* start conversion */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_3 = ADCW;                    /* save ADC value */
+    U_3 = ADC_RAW10;                    /* save ADC value */
 
 
     /*
@@ -719,7 +719,7 @@ uint16_t MeasureESR(Capacitor_Type *Cap)
     R_PORT = 0;                    /* set resistor port to low */
     R_DDR = 0;                     /* set resistor port to HiZ */
     while (ADCSRA & (1 << ADSC));  /* wait until conversion is done */
-    U_4 = ADCW;                    /* save ADC value */
+    U_4 = ADC_RAW10;                    /* save ADC value */
 
 
     /*

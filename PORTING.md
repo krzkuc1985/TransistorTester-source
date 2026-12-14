@@ -60,5 +60,22 @@ features are separate commits after the baseline works.
 
 ## Status
 
-Baseline repository only. LCD, font, start-up and EEPROM are the first test
-targets; component measurements and ESR are later stages.
+Baseline validated on hardware on **2026-12-14**:
+
+- build: **28 350 B**, 0 warnings, `.eeprom` 22 B,
+- flash: **28 350 B verified**,
+- LCD ST7565R/UC1701X works; font 6×8 and `v1.57m` welcome screen visible,
+- battery monitoring: `Bat 3.98V ok`,
+- test button works,
+- first boot after flashing shows `Checksum Error!` (expected),
+- after `Kompensacja` + save, power-cycle shows no checksum error,
+- capacitor measurement was close to the value marked on the component.
+
+Still to validate in later stages:
+
+- menu navigation and all UI screens,
+- resistor, diode, transistor and inductor measurements,
+- ESR accuracy,
+- long-term stability and battery thresholds.
+
+Component measurements and ESR are not part of the first baseline.

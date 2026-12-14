@@ -418,62 +418,53 @@ void LCD_Contrast(uint8_t Contrast)
 void LCD_Init(void)
 {
   #ifdef LCD_RESET
-    /* reset display */
-    #ifdef LCD_LONG_RESET
-      /* long reset for NT7538 (10탎/1탎) */
-      /* trigger reset */
-      LCD_PORT &= ~(1 << LCD_RESET);         /* set /RES low */
-      wait20us();                            /* wait 20탎 */
-      LCD_PORT |= (1 << LCD_RESET);          /* set /RES high */
-      /* wait for controller to perform reset */
-      wait2us();                             /* wait 2탎 */
-    #else
-      /* standard reset for ST7565 */
-      /* trigger reset */
-      LCD_PORT &= ~(1 << LCD_RESET);         /* set /RES low */
-      wait1us();                             /* wait 1탎 */
-      LCD_PORT |= (1 << LCD_RESET);          /* set /RES high */
-      /* wait for controller to perform reset */
-      wait1us();                             /* wait 1탎 */
-    #endif
+  /* reset display (UC1701X/JLX needs a longer reset pulse) */
+  LCD_PORT &= ~(1 << LCD_RESET);        /* set /RES low */
+  MilliSleep(100);
+  LCD_PORT |= (1 << LCD_RESET);         /* set /RES high */
+  MilliSleep(100);
   #endif
 
-  /* set start line: user defined value (default 0) */
-  LCD_Cmd(CMD_START_LINE | LCD_START_Y);
+  /* soft reset */
+  LCD_Cmd(CMD_RESET);
+  MilliSleep(5);
 
-  /* set segment driver direction (ADC) */
-  #ifdef LCD_FLIP_X
-    LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_REVERSE);  /* flip horizontally */
-  #else  
-    LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_NORMAL);   /* normal */
-  #endif
-
-  /* set common driver direction */
-  #ifdef LCD_FLIP_Y
-    LCD_Cmd(CMD_COMMON_DIR | FLAG_COM_REVERSE);   /* flip vertically */
-  #else
-    LCD_Cmd(CMD_COMMON_DIR | FLAG_COM_NORMAL);    /* normal */
-  #endif
-
-  /* set LCD bias to 1/9 (duty 1/65) */
-  LCD_Cmd(CMD_LCD_BIAS | FLAG_BIAS_19);
-
-  /* set power mode: all on */
+  /* power up in steps (JLX/UC1701X sequence) */
+  LCD_Cmd(CMD_POWER_MODE | FLAG_BOOSTER_ON);
+  MilliSleep(50);
+  LCD_Cmd(CMD_POWER_MODE | FLAG_REGULATOR_ON | FLAG_BOOSTER_ON);
+  MilliSleep(50);
   LCD_Cmd(CMD_POWER_MODE | FLAG_FOLOWER_ON | FLAG_REGULATOR_ON | FLAG_BOOSTER_ON);
+  MilliSleep(5);
 
-  /* set booster ratio to 4x */
-  LCD_Cmd(CMD_BOOSTER_MODE);       /* set command */
-  LCD_Cmd(FLAG_BOOSTER_234);       /* ratio */
+  /* coarse contrast: V0 resistor ratio 4.5 (JLX default) */
+  LCD_Cmd(CMD_V0_RATIO | FLAG_RATIO_45);
 
-  /* set contrast: resistor ratio 6.5 */
-  LCD_Cmd(CMD_V0_RATIO | FLAG_RATIO_65);
-
-  /* set contrast: default value */
+  /* fine contrast */
   LCD_Contrast(LCD_CONTRAST);
 
-  /* no indicator */
-  LCD_Cmd(CMD_INDICATOR_MODE);     /* set command */
-  LCD_Cmd(FLAG_INDICATOR_OFF);     /* mode */
+  /* bias 1/9 */
+  LCD_Cmd(CMD_LCD_BIAS | FLAG_BIAS_19);
+
+  /* common driver direction */
+  #ifdef LCD_FLIP_Y
+    LCD_Cmd(CMD_COMMON_DIR | FLAG_COM_REVERSE);
+  #else
+    LCD_Cmd(CMD_COMMON_DIR | FLAG_COM_NORMAL);
+  #endif
+
+  /* segment driver direction */
+  #ifdef LCD_FLIP_X
+    LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_REVERSE);
+  #else
+    LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_NORMAL);
+  #endif
+
+  /* start line */
+  LCD_Cmd(CMD_START_LINE | LCD_START_Y);
+
+  /* normal image */
+  LCD_Cmd(CMD_IMAGE_MODE | FLAG_IMAGE_NORMAL);
 
   /* switch display on */
   LCD_Cmd(CMD_DISPLAY | FLAG_DISPLAY_ON);
@@ -487,7 +478,7 @@ void LCD_Init(void)
   UI.SymbolSize_Y = LCD_SYMBOL_CHAR_Y;  /* y size in chars */
   #endif
 
-  LCD_Clear();                /* clear display */
+  LCD_Clear();                     /* clear display */
 }
 
 

@@ -41,6 +41,17 @@
 
 void MilliSleep(uint16_t Time)
 {
+
+#ifdef __LGT8FX8P__
+  /* LGT8F328P: busy-wait, reset watchdog every ms */
+  while (Time > 0)
+  {
+    wdt_reset();
+    _delay_ms(1);
+    Time--;
+  }
+#else
+
   uint32_t               Cycles;        /* timer cycles */
   uint8_t                Timeout;       /* compare value */
   uint8_t                Flag = 0;      /* interrupt flag */
@@ -185,6 +196,8 @@ void MilliSleep(uint16_t Time)
   {
     cli();                    /* disable interrupts */
   }
+
+#endif
 }
 
 
