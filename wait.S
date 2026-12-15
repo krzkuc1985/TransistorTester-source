@@ -26,6 +26,17 @@
 #include "config.h"           /* global configuration */
 
 
+/*
+ *  rcall+ret take 4 clock cycles less on LGT8FX8P
+ *  this macro adds 4 nops to compensate
+ */
+#ifdef __LGT8FX8P__
+#define LGT8FX8P_EXTRA_NOPS nop$nop$nop$nop
+#else
+#define LGT8FX8P_EXTRA_NOPS
+#endif
+
+
 
 .func wait1000ms
 .global wait5s		; wait 5 seconds
@@ -197,6 +208,8 @@ wait20us:
  *  10탎 and below based on MCU clock rate
  *  - rcall needs 3 clock cycles
  *  - ret needs 4 clock cycles
+ *  rcall and ret need 1 and 2 clock cycles resp. on LGT8FX8P
+ *  use LGT8FX8P_EXTRA_NOPS to compensate
  */
 
 wait10us:		;	1+x return addresses
@@ -284,6 +297,7 @@ wait2us:
 ;proceed with wait1us	;+1탎
 
 wait1us:
+ LGT8FX8P_EXTRA_NOPS
  nop			;1탎
 #endif
 
@@ -322,6 +336,7 @@ wait1us:
 ;proceed with wait500ms	;+500ns
 
 wait500ns:
+ LGT8FX8P_EXTRA_NOPS
  nop			;500ns
 #endif
 
@@ -360,9 +375,100 @@ wait1us:
 ;proceed with wait500ns	;+500ns
 
 wait500ns:
+ LGT8FX8P_EXTRA_NOPS
  nop
  nop
  nop                    ;500ns
+#endif
+
+
+#if CPU_FREQ == 24000000
+;24MHz: clock cycle 41.67ns	x = ?
+
+.global wait5us		;wait 5탎
+.global wait4us		;wait 4탎
+.global wait3us		;wait 3탎
+.global wait2us		;wait 2탎
+.global wait1us		;wait 1탎
+
+;wait10us
+ rcall wait5us		;5탎
+;proceed with wait5us	;+5탎
+
+wait5us:
+ rcall wait1us		;1탎
+;proceed with wait4us	;+4탎
+
+wait4us:
+ rcall wait1us		;1탎
+;proceed with wait3us	;+3탎
+
+wait3us:
+ rcall wait1us		;1탎
+;proceed with wait2us	;+2탎
+
+wait2us:
+ rcall wait1us		;1탎
+;proceed with wait1us	;+1탎
+
+wait1us:
+ rcall wait500ns	;500ns
+;proceed with wait500ms	;+500ns
+
+wait500ns:
+ LGT8FX8P_EXTRA_NOPS
+ nop
+ nop
+ nop
+ nop
+ nop			;500ns
+#endif
+
+
+#if CPU_FREQ == 32000000
+;32MHz: clock cycle 31.25ns	x = ?
+
+.global wait5us		;wait 5탎
+.global wait4us		;wait 4탎
+.global wait3us		;wait 3탎
+.global wait2us		;wait 2탎
+.global wait1us		;wait 1탎
+
+;wait10us
+ rcall wait5us		;5탎
+;proceed with wait5us	;+5탎
+
+wait5us:
+ rcall wait1us		;1탎
+;proceed with wait4us	;+4탎
+
+wait4us:
+ rcall wait1us		;1탎
+;proceed with wait3us	;+3탎
+
+wait3us:
+ rcall wait1us		;1탎
+;proceed with wait2us	;+2탎
+
+wait2us:
+ rcall wait1us		;1탎
+;proceed with wait1us	;+1탎
+
+wait1us:
+ rcall wait500ns	;500ns
+;proceed with wait500ms	;+500ns
+
+wait500ns:
+ LGT8FX8P_EXTRA_NOPS
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop			;500ns
 #endif
 
 
